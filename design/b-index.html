@@ -1,0 +1,22 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>B · Index</title>
+<style>
+:root{--bg:#FFFFFF;--ink:#111;--mute:#8A8A8E;--line:#EDEDEF;--acc:#1F4FD1}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;width:390px;min-height:844px;padding:58px 22px 40px}
+.top{display:flex;justify-content:space-between;align-items:center}.top b{font:800 13px -apple-system;letter-spacing:.16em;text-transform:uppercase}.top span{font-size:13px;color:var(--acc)}
+.now{margin:28px 0 8px;border-top:2px solid var(--ink);padding-top:12px}.now small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.now h2{font:500 30px/1.1 ui-serif,Georgia,serif;margin:8px 0 6px;letter-spacing:-.4px}.now p{color:var(--mute)}
+.pr{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--mute)}.pr i{flex:1;height:2px;background:var(--line)}.pr i:before{content:"";display:block;width:10%;height:2px;background:var(--acc)}
+.chips{display:flex;gap:8px;margin:26px 0 6px;overflow:hidden}.chips span{padding:6px 12px;border-radius:999px;background:#F2F2F4;font-size:13px;white-space:nowrap}.chips .on{background:var(--ink);color:#fff}
+h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:24px 0 4px}
+.it{display:flex;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.it b{font:500 17px ui-serif,Georgia,serif;flex:1}.it small{color:var(--mute);font-size:12px}.it em{font-style:normal;font-size:11px;color:var(--acc);font-weight:600}
+</style><body>
+<div class="top"><b>Library</b><span>Sync</span></div>
+<div class="now"><small>Continue reading</small><h2>Never Split the Difference</h2><p>Chris Voss & Tahl Raz</p><div class="pr"><span>Ch 5</span><i></i><span>10%</span></div></div>
+<div class="chips"><span class="on">All 103</span><span>New 2</span><span>Listen 3</span><span>Faith 13</span><span>Leadership 16</span></div>
+<h3>New</h3><div id="n"></div><h3>Listen</h3><div id="l"></div><h3>Faith</h3><div id="f"></div>
+<script src="mock-common.js"></script><script>
+function it(t,a,e){return '<div class="it"><b>'+t+'</b>'+(e?'<em>'+e+'</em>':'<small>'+a+'</small>')+'</div>'}
+n.innerHTML=it('Influence','Cialdini','NEW')+it('Atomic Habits','Clear','NEW');
+l.innerHTML=WW.map(function(x){return it(x[0].replace('Wellness Watch ','Wellness Watch · '),'','8 min')}).join('');
+f.innerHTML=it('December','WEB')+it('Five Days in the Word','WEB')+it('Mere Christianity','Lewis');
+</script>

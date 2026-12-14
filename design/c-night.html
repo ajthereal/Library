@@ -1,0 +1,20 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>C · Night</title>
+<style>
+:root{--bg:#121417;--ink:#ECE8E1;--mute:#8C8F96;--line:#23262B;--acc:#E8B04B;--card:#1A1D22}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;width:390px;min-height:844px;padding:56px 18px 40px}
+h1{font:600 28px -apple-system;letter-spacing:-.4px}.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.play{margin:20px 0;border-radius:24px;padding:18px;background:radial-gradient(120% 120% at 0 0,#2A2418,#1A1D22 60%);border:1px solid var(--line)}
+.play small{color:var(--acc);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.play h2{font:600 21px/1.2 ui-serif,Georgia,serif;margin:8px 0 4px}.play p{color:var(--mute);font-size:13px}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.ctl span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:13px}.ctl .pp{width:64px;height:64px;background:var(--acc);color:#121417;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;margin-top:10px}.grid .cv{height:150px}
+h3{font-size:13px;color:var(--mute);margin:22px 0 10px;font-weight:600}
+.cv{position:relative;border-radius:4px 8px 8px 4px;padding:10px 8px 8px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 10px 24px -12px #000}
+.cv i{position:absolute;left:0;top:0;bottom:0;width:4px;background:rgba(0,0,0,.3)}.cv b{font:600 13px/1.15 ui-serif,Georgia,serif}.cv small{font-size:9px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+</style><body><h1>Library</h1><p class="sub">103 books · 3 episodes</p>
+<div class="play"><small>Listening</small><h2>Wellness Watch, 14 Dec</h2><p>Lifting during weight loss, fiber supplements tested</p>
+<div style="height:3px;background:var(--line);border-radius:2px;margin:14px 0 6px"><i style="display:block;width:35%;height:100%;background:var(--acc);border-radius:2px"></i></div><p>3 min left · 1.25x</p>
+<div class="ctl"><span>1x</span><span>⟲</span><span class="pp">❚❚</span><span>⟳</span><span>☰</span></div></div>
+<h3>Continue reading</h3><div class="grid" id="g1"></div><h3>New</h3><div class="grid" id="g2"></div>
+<script src="mock-common.js"></script><script>
+g1.innerHTML=[MB[0],MB[1],MB[2]].map(function(x,i){return cov(x[0],x[1],i+1)}).join('');g2.innerHTML=[MB[3],MB[4]].map(function(x,i){return cov(x[0],x[1],i+3)}).join('');
+</script>
