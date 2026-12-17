@@ -6,7 +6,7 @@ Logs show only chapter numbers and times.
 
 Env: LIBRARY_AUDIO = "<Apps Script /exec link>|<audio key>" (one GitHub secret), SHARD, SHARDS.
 """
-import base64, json, os, sys, time, urllib.parse, urllib.request
+import base64, json, os, re, sys, time, urllib.parse, urllib.request
 import numpy as np
 
 SR = 24000
@@ -17,7 +17,7 @@ VOICES = {'am_puck', 'af_heart'}
 
 
 def cfg():
-    raw = os.environ.get('LIBRARY_AUDIO', '').strip()
+    raw = re.sub(r'%7[Cc]', '|', os.environ.get('LIBRARY_AUDIO', '').strip())
     if '|' not in raw:
         sys.exit('The GitHub secret LIBRARY_AUDIO is missing or not in the form link|key. Copy it again from Library > Settings > Natural voice.')
     url, key = raw.rsplit('|', 1)
