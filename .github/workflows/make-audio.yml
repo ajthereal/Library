@@ -28,8 +28,12 @@ jobs:
           URL="${LIBRARY_AUDIO%|*}"; KEY="${LIBRARY_AUDIO##*|}"
           URL="$(echo "$URL" | tr -d '[:space:]')"; KEY="$(echo "$KEY" | tr -d '[:space:]')"
           case "$URL" in https://script.google.com/*) ;; *) H="not a link"; case "$URL" in http*://*) H=$(echo "$URL" | sed -E 's#^(https?://[A-Za-z0-9.-]{1,40}).*#\1#');; esac; P=$(echo "$LIBRARY_AUDIO" | tr -cd '|' | wc -c); echo "::error::LIBRARY_AUDIO does not start with your Apps Script /exec link (it starts with '${H:0:40}', has $P '|' and is ${#LIBRARY_AUDIO} characters). Copy it again from Library (Settings > Natural voice)."; echo "work=0" >> "$GITHUB_OUTPUT"; exit 1;; esac
-          R=$(curl -sSL --max-time 90 -G "$URL" --data-urlencode "name=_libaudio" --data-urlencode "op=peek" --data-urlencode "key=$KEY")
+          R=$(curl -sSL --max-time 90 -w '\n%{http_code} %{url_effective}' -G "$URL" --data-urlencode "name=_libaudio" --data-urlencode "op=peek" --data-urlencode "key=$KEY")
           C=$?
+          W=$(echo "$R" | tail -n 1); R=$(echo "$R" | sed '$d')
+          END=$(echo "$URL" | sed -E 's#\?.*##; s#.*/##' | head -c 12)
+          FH=$(echo "$W" | sed -E 's#^([0-9]+) https?://([A-Za-z0-9.-]+).*#\1 from \2#')
+          echo "Link ends with /$END; answer: HTTP $FH"
           if [ $C -ne 0 ]; then echo "::error::Could not reach the Apps Script (curl error $C)."; echo "work=0" >> "$GITHUB_OUTPUT"; exit 1; fi
           if ! echo "$R" | jq -e 'type == "object" and (has("waiting") or has("job"))' >/dev/null 2>&1; then
             echo "work=0" >> "$GITHUB_OUTPUT"
