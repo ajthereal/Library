@@ -25,7 +25,16 @@ jobs:
         run: |
           if [ -z "$LIBRARY_AUDIO" ]; then echo "work=0" >> "$GITHUB_OUTPUT"; echo "No LIBRARY_AUDIO secret yet."; exit 0; fi
           URL="${LIBRARY_AUDIO%|*}"; KEY="${LIBRARY_AUDIO##*|}"
-          N=$(curl -sSL --max-time 90 -G "$URL" --data-urlencode "name=_libaudio" --data-urlencode "op=peek" --data-urlencode "key=$KEY" | jq -r '.waiting // 0' 2>/dev/null || echo 0)
+          R=$(curl -sSL --max-time 90 -G "$URL" --data-urlencode "name=_libaudio" --data-urlencode "op=peek" --data-urlencode "key=$KEY" || echo '{"error":"no answer"}')
+          if ! echo "$R" | jq -e 'has("waiting") or has("job")' >/dev/null 2>&1; then
+            echo "work=0" >> "$GITHUB_OUTPUT"
+            E=$(echo "$R" | jq -r '.error // empty' 2>/dev/null)
+            if echo "$R" | jq -e '.rows' >/dev/null 2>&1; then echo "::error::The Apps Script is missing the natural voice line in apps-script. Paste the newest apps-script.txt into AJHQ and deploy a new version."
+            elif [ "$E" = "token" ]; then echo "::error::The Apps Script did not accept the audio key. Make a new key in Library (Settings > Natural voice) and save it again as LIBRARY_AUDIO."
+            else echo "::error::The Apps Script gave no usable answer (${E:-not JSON})."; fi
+            exit 1
+          fi
+          N=$(echo "$R" | jq -r '.waiting // 0')
           echo "Chapters waiting: $N"
           if [ "${N:-0}" -gt 0 ] 2>/dev/null; then echo "work=1" >> "$GITHUB_OUTPUT"; else echo "work=0" >> "$GITHUB_OUTPUT"; fi
   make:

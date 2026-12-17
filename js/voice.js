@@ -30,15 +30,31 @@ function vNextCh(fol,c){var m=VM[fol];if(m&&m.chs&&m.chs.length){var n=null;m.ch
 /* ---------- talking to AJHQ ---------- */
 function vGet(op,q){
  var u=CFG.url+'?token='+encodeURIComponent(CFG.token)+'&name=_libaudio&op='+op;Object.keys(q||{}).forEach(function(k){u+='&'+k+'='+encodeURIComponent(q[k])});
- return fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.error)throw apiErr(j);if(!j||(!j.ok&&j.data==null))throw new Error('old-audio');return j})}
-function vPost(op,o){o.app='libaudio';o.op=op;return postJSON(o).then(function(j){if(!j||!j.ok)throw new Error('old-audio');return j})}
+ return fetch(u).then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error('la-html')}
+  if(j&&j.error)throw new Error('la-'+j.error+(j.message?':'+j.message:''));
+  /* an Apps Script without the natural voice line answers like a normal tab read (rows) */
+  if(j&&Array.isArray(j.rows))throw new Error('la-nohook');
+  if(!j||(!j.ok&&j.data==null))throw new Error('la-odd');return j})}
+function vPost(op,o){o.app='libaudio';o.op=op;o.token=CFG.token;
+ return fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error('la-html')}
+  if(j&&j.error){if(j.error==='bad-request'&&op==='setkey')throw new Error('la-nohook');throw new Error('la-'+j.error+(j.message?':'+j.message:''))}
+  if(!j||!j.ok)throw new Error('la-nohook');return j})}
+/* a plain reason for each way a natural voice request can fail */
 function vWhy(e){
- var m=String(e&&e.message||e);
- if(m==='old-audio'||m==='bad-request'||m==='norows')return 'Your Apps Script does not have the natural voice part yet. Paste library-audio and the new apps-script into your AJHQ project, then deploy a new version.';
+ var m=String(e&&e.message||e),d=m.indexOf(':')>0?m.slice(m.indexOf(':')+1):'';
+ if(m==='la-nohook')return 'Your AJHQ Apps Script is missing the natural voice line (apps-script was replaced by a version without it). Paste the newest apps-script.txt into AJHQ, then deploy a new version.';
+ if(m==='la-token')return 'Your Apps Script did not accept Library’s secret code. Check the code in Settings › Connect.';
+ if(m.indexOf('la-not-in-folder')===0)return 'An audio file is no longer in your Drive folder “Library Audio”. Library downloads it again on the next try.';
+ if(m.indexOf('la-gone')===0)return 'This book’s folder in “Library Audio” was removed. Tap Make the voice to make it again.';
+ if(m.indexOf('la-server')===0)return 'Your Apps Script hit an error'+(d?': '+d:'')+'. Library tries again in a few minutes.';
+ if(m.indexOf('la-bad-request')===0)return 'Your Apps Script did not understand a natural voice request. Make sure library-audio in AJHQ is the newest copy, then deploy a new version.';
+ if(m==='la-html')return 'Your Apps Script sent back a page instead of an answer. It may be busy or need a new deployment. Library tries again in a few minutes.';
+ if(m==='la-odd')return 'Your Apps Script sent back an answer Library does not understand. Make sure library-audio in AJHQ is the newest copy.';
+ if(m==='size')return 'An audio file arrived incomplete. Library downloads it again on the next try.';
  return why(e)}
 function vB64all(id,onPart){
  var parts=[],tot=0;
- function one(i){return vGet('file',{id:id,part:i}).then(function(j){if(typeof j.data!=='string')throw new Error('old-audio');tot=j.size;parts.push(b64(j.data));if(onPart)onPart();return i+1<j.n?one(i+1):0})}
+ function one(i){return vGet('file',{id:id,part:i}).then(function(j){if(typeof j.data!=='string')throw new Error('la-odd');tot=j.size;parts.push(b64(j.data));if(onPart)onPart();return i+1<j.n?one(i+1):0})}
  return one(0).then(function(){var len=0;parts.forEach(function(p){len+=p.length});if(len!==tot)throw new Error('size');var u=new Uint8Array(len),o=0;parts.forEach(function(p){u.set(p,o);o+=p.length});return u})}
 /* one finished chapter: its timing map and its MP3 pieces, joined into one file and kept on this iPhone */
 function vFetch(fol,d){
