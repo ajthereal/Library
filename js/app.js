@@ -92,14 +92,14 @@ function libraryScreen(){
  h+=L.length?'<div class="grid">'+L.map(function(b){return bookTile(b)}).join('')+'</div>':'<p class="empty">This shelf is empty.</p>';
  return h}
 function listenScreen(){
- var h='<header class="top"><div><h1>Listen</h1><p class="eyebrow">Read aloud by your iPhone voice</p></div></header>';
+ var h='<header class="top"><div><h1>Listen</h1><p class="eyebrow">Read aloud to you</p></div></header>';
  if(!connected())return h+connectCard();
  h+=banner();
  var E=episodes();
  if(!E.length)return h+'<p class="empty big">No episodes yet. Wellness Watch episodes appear here when they are added to your eBooks folder each week.</p>';
  h+='<ul class="eps">'+E.map(function(b){var pc=pct(b.id),st=pc>=99?'Played':pc?pc+'% heard':'Not played yet';
   return '<li class="ep-row'+(pc>=99?' done':'')+'"><button class="tbtn" data-a="opts" data-id="'+esc(b.id)+'" aria-label="More for '+esc(b.title)+'">'+coverHtml(b,'cv sm')+'</button><div class="eb"><span class="eyebrow">'+esc(epDate(b)||b.title)+'</span><b>'+esc(b.subtitle||b.title)+'</b><span class="muted">'+(pc>=99?icon('check'):'')+esc(st)+(D.saved[b.id]?' · on this iPhone':'')+'</span>'+(pc&&pc<99?'<div class="tp"><i style="width:'+pc+'%"></i></div>':'')+'</div><button class="playb" data-a="listen" data-id="'+esc(b.id)+'" aria-label="Play '+esc(b.title)+'">'+icon('play')+'</button></li>'}).join('')+'</ul>';
- h+='<p class="hint">The voice is the one chosen in iPhone Settings › Accessibility › Spoken Content › Voices. Keep the screen on and the ring switch off silent while listening.</p>';
+ h+='<p class="hint">English books and episodes can use the natural voice you pick for them (Puck or Heart), which keeps playing with the screen locked and in CarPlay. Otherwise the iPhone voice reads (Settings › Accessibility › Spoken Content › Voices), and it needs the screen on.</p>';
  return h}
 function searchScreen(){
  var h='<header class="top"><div><h1>Search</h1></div></header><label class="search big"><span class="sr">Search your library</span>'+icon('search')+'<input id="q" type="search" placeholder="Title, author or topic" value="'+esc(QRY)+'" autocomplete="off" enterkeyhint="search"></label><div id="qres">'+searchResults()+'</div>';
@@ -171,7 +171,7 @@ function settingsSheet(){
  '<label class="fld"><span>Secret code</span><input id="cfgtok" type="password" placeholder="Secret code" value="'+esc(CFG.token)+'" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
  '<p class="err" id="cfgerr" role="alert"></p>'+
  '<button class="btn" data-a="connect">'+(connected()?'Save and check':'Connect')+'</button>'+
- (connected()?'<div class="menu"><button data-a="sync">Sync books now<span>'+esc(D.lastSync?'Last checked '+ago(D.lastSync):'Not checked yet')+'</span></button><button data-a="clearall">Remove downloads from this device<span>'+n+(n===1?' book':' books')+'</span></button><button data-a="disconnect">Disconnect this device</button></div>':'')+
+ (connected()?'<div class="menu"><button data-vo="setup">Natural voice<span>Puck and Heart</span></button><button data-a="sync">Sync books now<span>'+esc(D.lastSync?'Last checked '+ago(D.lastSync):'Not checked yet')+'</span></button><button data-a="clearall">Remove downloads from this device<span>'+n+(n===1?' book':' books')+'</span></button><button data-a="disconnect">Disconnect this device</button></div>':'')+
  '<p class="hint">Library checks your Drive eBooks folder for new books when you open it (at most once an hour), and puts them on the New shelf. Reading places, bookmarks and highlights are shared with HQ.</p><button class="btn alt" data-close>Close</button>')}
 function connect(){
  var u=(document.getElementById('cfgurl').value||'').trim(),t=(document.getElementById('cfgtok').value||'').trim(),er=document.getElementById('cfgerr');

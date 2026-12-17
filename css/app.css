@@ -193,3 +193,8 @@ body.reading #toast{bottom:calc(var(--safe-b) + 120px)}
 .rot-app{display:none}
 @media (orientation:landscape) and (pointer:coarse) and (max-height:500px){.rot-app{display:flex;position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--ink);align-items:center;justify-content:center;font:600 17px var(--sans);padding:40px;text-align:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.r-ls-t{display:flex;align-items:center;justify-content:center;gap:8px}
+.r-ls-t #rlst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vchip{flex:none;font:600 12px var(--sans);padding:4px 10px;border-radius:999px;color:var(--rf);box-shadow:inset 0 0 0 1px rgba(128,128,128,.45);opacity:1;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{margin:6px 0 10px 20px;padding:0;line-height:1.5}.steps li{margin:4px 0}
+.menu button b{font-weight:600}

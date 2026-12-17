@@ -211,7 +211,7 @@ function readerOpen(b,buf,opts){
   '<div class="r-top"><button class="ib" data-r="close" aria-label="Back to Library">'+icon('back')+'</button><span class="grow"></span>'+
   '<button class="ib" data-r="listen" id="rls" aria-label="Listen" aria-pressed="false">'+icon('listen')+'</button><button class="ib" data-r="search" aria-label="Search in book">'+icon('search')+'</button><button class="ib" data-r="aa" aria-label="Themes and text"><b class="aa">Aa</b></button><button class="ib" data-r="toc" aria-label="Contents and bookmarks">'+icon('list')+'</button><button class="ib" data-r="bm" id="rbm" aria-label="Bookmark this page" aria-pressed="false">'+icon('bm')+'</button></div>'+
   '<div class="r-bot"><div class="r-sl-l" id="rsl"></div><input class="r-sl" id="rsr" type="range" min="0" max="1000" value="0" aria-label="Position in book"></div>'+
-  '<div class="r-ls" id="rlsbar" aria-label="Listening controls"><div class="r-ls-t" id="rlst"></div><div class="r-ls-c"><button class="ib sm" data-r="spd" id="rspd" aria-label="Reading speed">1x</button><button class="ib" data-r="lsback" aria-label="Back one sentence">'+icon('back15')+'</button><button class="ib pp" data-r="lsplay" id="rpp" aria-label="Pause">'+icon('pause')+'</button><button class="ib" data-r="lsfwd" aria-label="Forward one sentence">'+icon('fwd15')+'</button><button class="ib sm" data-r="lsstop" aria-label="Stop listening">'+icon('x')+'</button></div></div>'+
+  '<div class="r-ls" id="rlsbar" aria-label="Listening controls"><div class="r-ls-t"><span id="rlst"></span><button class="vchip" data-r="voice" id="rvc">Voice</button></div><div class="r-ls-c"><button class="ib sm" data-r="spd" id="rspd" aria-label="Reading speed">1x</button><button class="ib" data-r="lsback" aria-label="Back one sentence">'+icon('back15')+'</button><button class="ib pp" data-r="lsplay" id="rpp" aria-label="Pause">'+icon('pause')+'</button><button class="ib" data-r="lsfwd" aria-label="Forward one sentence">'+icon('fwd15')+'</button><button class="ib sm" data-r="lsstop" aria-label="Stop listening">'+icon('x')+'</button></div></div>'+
   '<div class="r-sel" id="rsel">'+Object.keys(HLC).map(function(c){return '<button class="hd" data-r="hl" data-v="'+c+'" style="background:'+HLC[c]+'" aria-label="Highlight '+({y:'yellow',g:'green',b:'blue',p:'pink'}[c])+'"></button>'}).join('')+'</div>'+
   '<div class="r-rot">Turn your iPhone upright to read.</div>';
   var sz=bk.spine.map(function(s){var e=lbFind(bk,s.p);return Math.max(1,e?e.cs:1)}),cum=[0];sz.forEach(function(x,i){cum.push(cum[i]+x)});
@@ -346,6 +346,7 @@ document.addEventListener('click',function(e){
  if(a==='just'){setOpt('just',+v);return}
  if(a==='fs'){S.fs=Math.max(13,Math.min(34,S.fs+(+v)));saveSet();apply();var f=document.getElementById('rfs');if(f)f.value=S.fs;return}
  if(a==='listen'){lsStart();return}
+ if(a==='voice'){vPick(0);return}
  if(a==='lsplay'){lsPlay(LS.pl?0:1);return}
  if(a==='lsback'){lsGo(-1);return}
  if(a==='lsfwd'){lsGo(1);return}

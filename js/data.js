@@ -120,8 +120,8 @@ function autoSync(){
 function idb(){return new Promise(function(ok,no){
  if(idb.p)return ok(idb.p);
  if(!window.indexedDB)return no(new Error('nodb'));
- var r=indexedDB.open('library',1);
- r.onupgradeneeded=function(){var d=r.result;d.createObjectStore('files');d.createObjectStore('covers')};
+ var r=indexedDB.open('library',2);
+ r.onupgradeneeded=function(){var d=r.result;['files','covers','audio'].forEach(function(n){if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
  r.onsuccess=function(){var d=r.result;d.onclose=function(){idb.p=null};d.onversionchange=function(){d.close();idb.p=null};idb.p=d;ok(d)};
  r.onerror=function(){no(new Error('nodb'))}})}
 /* iOS can drop the connection after the app sat in the background: reconnect once */
