@@ -24,14 +24,19 @@ jobs:
           LIBRARY_AUDIO: ${{ secrets.LIBRARY_AUDIO }}
         run: |
           if [ -z "$LIBRARY_AUDIO" ]; then echo "work=0" >> "$GITHUB_OUTPUT"; echo "No LIBRARY_AUDIO secret yet."; exit 0; fi
+          set +e
           URL="${LIBRARY_AUDIO%|*}"; KEY="${LIBRARY_AUDIO##*|}"
-          R=$(curl -sSL --max-time 90 -G "$URL" --data-urlencode "name=_libaudio" --data-urlencode "op=peek" --data-urlencode "key=$KEY" || echo '{"error":"no answer"}')
-          if ! echo "$R" | jq -e 'has("waiting") or has("job")' >/dev/null 2>&1; then
+          URL="$(echo "$URL" | tr -d '[:space:]')"; KEY="$(echo "$KEY" | tr -d '[:space:]')"
+          case "$URL" in https://script.google.com/*/exec) ;; *) echo "::error::LIBRARY_AUDIO does not start with your Apps Script /exec link. Copy it again from Library (Settings > Natural voice)."; echo "work=0" >> "$GITHUB_OUTPUT"; exit 1;; esac
+          R=$(curl -sSL --max-time 90 -G "$URL" --data-urlencode "name=_libaudio" --data-urlencode "op=peek" --data-urlencode "key=$KEY")
+          C=$?
+          if [ $C -ne 0 ]; then echo "::error::Could not reach the Apps Script (curl error $C)."; echo "work=0" >> "$GITHUB_OUTPUT"; exit 1; fi
+          if ! echo "$R" | jq -e 'type == "object" and (has("waiting") or has("job"))' >/dev/null 2>&1; then
             echo "work=0" >> "$GITHUB_OUTPUT"
-            E=$(echo "$R" | jq -r '.error // empty' 2>/dev/null)
-            if echo "$R" | jq -e '.rows' >/dev/null 2>&1; then echo "::error::The Apps Script is missing the natural voice line in apps-script. Paste the newest apps-script.txt into AJHQ and deploy a new version."
+            E=$(echo "$R" | jq -r 'if type == "object" then (.error // "") else "" end' 2>/dev/null)
+            if echo "$R" | jq -e 'type == "object" and has("rows")' >/dev/null 2>&1; then echo "::error::The Apps Script is missing the natural voice line in apps-script. Paste the newest apps-script.txt into AJHQ and deploy a new version."
             elif [ "$E" = "token" ]; then echo "::error::The Apps Script did not accept the audio key. Make a new key in Library (Settings > Natural voice) and save it again as LIBRARY_AUDIO."
-            else echo "::error::The Apps Script gave no usable answer (${E:-not JSON})."; fi
+            else echo "::error::The Apps Script gave no usable answer (${E:-not JSON, starts with: $(echo "$R" | head -c 15 | tr -cd '[:alnum:] <>{}')})."; fi
             exit 1
           fi
           N=$(echo "$R" | jq -r '.waiting // 0')
